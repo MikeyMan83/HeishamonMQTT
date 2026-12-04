@@ -122,4 +122,6 @@ Version 0.4.0 -> (MikeyMan83 fork, 2026-12-04)
 		- Guard against short MQTT topic paths; clean up tab-only line in mqtt.py
 Version 0.4.1 -> (MikeyMan83 fork, 2026-12-04)
 		- Fix: Zone_Configuration (TOP146) is a raw configuration code, not a selector index; now falls through to the generic fallback instead of failing selector creation
+Version 0.4.2 -> (MikeyMan83 fork, 2026-12-04)
+		- Fix: selector switches without a predefined image (Solar_Mode, Bivalent_Mode, ...) now get Image=0 instead of an empty string, which could fail device creation in Domoticz
 ```

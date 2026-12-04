@@ -1,5 +1,5 @@
 """
-<plugin key="HeishamonMQTT" name="Heishamon MQTT" version="0.4.1">
+<plugin key="HeishamonMQTT" name="Heishamon MQTT" version="0.4.2">
     <description>
       Simple plugin to manage Heishamon through MQTT
       <br/>
@@ -141,7 +141,7 @@ def getSelSwitchImage(pUnitname):
         "Heating_Mode": 15,
          "Zones_State": 0    
         }
-    return Switcher.get(pUnitname, "")
+    return Switcher.get(pUnitname, 0)
     
 def getDevice(pUnitname):
  iUnit = -1
