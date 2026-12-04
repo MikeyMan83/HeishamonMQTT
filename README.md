@@ -40,7 +40,7 @@ Note: on heat pumps with the "extra data block" (K/L series) the heat/DHW/cool p
 Full support for current HeishaMon firmware (v4.x) MQTT topics:
 - `extra/` topic prefix: the 6 extra-block power topics (`Heat/DHW/Cool_Power_*_Extra`) are created as Watt sensors. On heat pumps with the extra data block (K/L series and newer) these are the valid power values; the `main/` power topics report bogus values there.
 - New state/config switches: Z2_Active, Heat_Cool_Switch_State, External_Switch_State, Bivalent_Boiler_Contact_State, Dry_Concrete_State, ThreeWay_Valve_State2, Buffer_Installed, DHW_Installed, Optional_PCB, Alt_External_Sensor, Anti_Freeze_Mode, External_Control, External_Heat_Cool_Control, External_Error_Signal, External_Compressor_Control, Backup_Heater_Enable, Cooling_Enable, SG_Ready_Control, Demand_Control, DHW_Defrost, Static_Pressure, Anti_Stick_Mode, Bivalent_External_Pump, Defrost_Signal
-- New selector switches with level names: Solar_Mode, External_Pad_Heater, Liquid_Type, Bivalent_Mode, Bivalent_Advanced_Heat, Bivalent_Advanced_DHW, DHW_Sensor_Selection, Heating_Control, Smart_DHW, Quiet_Mode_Priority, DHW_Capacity_Mode, Bivalent_Operating_Mode, Extra_Pump_Use, Extra_Pump_Mode, DHW_Heater_Type, Heat_Pump_Type, Pump_Flowrate_Mode, Zone_Configuration
+- New selector switches with level names: Solar_Mode, External_Pad_Heater, Liquid_Type, Bivalent_Mode, Bivalent_Advanced_Heat, Bivalent_Advanced_DHW, DHW_Sensor_Selection, Heating_Control, Smart_DHW, Quiet_Mode_Priority, DHW_Capacity_Mode, Bivalent_Operating_Mode, Extra_Pump_Use, Extra_Pump_Mode, DHW_Heater_Type, Heat_Pump_Type, Pump_Flowrate_Mode
 - New numeric/counter devices: Max_Pump_Duty, Expansion_Valve, Z1_Valve_PID, Z2_Valve_PID, Water_Pressure
 - Generic fallback: any other `main/` or `extra/` topic published by the firmware is created as a numeric or text device instead of being dropped, so the plugin keeps working with future topic additions
 - Force_Heater_State is now also a command switch (publishes `commands/SetForceHeater`)
@@ -120,4 +120,6 @@ Version 0.4.0 -> (MikeyMan83 fork, 2026-12-04)
 		- Generic fallback for unknown main/extra topics (numeric or text device) instead of dropping them
 		- Force_Heater_State command switch (SetForceHeater)
 		- Guard against short MQTT topic paths; clean up tab-only line in mqtt.py
+Version 0.4.1 -> (MikeyMan83 fork, 2026-12-04)
+		- Fix: Zone_Configuration (TOP146) is a raw configuration code, not a selector index; now falls through to the generic fallback instead of failing selector creation
 ```

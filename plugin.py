@@ -1,5 +1,5 @@
 """
-<plugin key="HeishamonMQTT" name="Heishamon MQTT" version="0.4.0">
+<plugin key="HeishamonMQTT" name="Heishamon MQTT" version="0.4.1">
     <description>
       Simple plugin to manage Heishamon through MQTT
       <br/>
@@ -207,7 +207,7 @@ class BasePlugin:
     switch_devices = ["Quiet_Mode_Schedule", "Main_Schedule_State", "Force_Heater_State", "DHW_Heater_State", "Room_Heater_State", "External_Heater_State", "Internal_Heater_State", "Quiet_Mode_Actual_State", "Powerful_Mode_Actual_State", "Z1_Pump_State", "Z2_Pump_State", "TwoWay_Valve_State", "Z1_Active", "Z2_Active", "Heat_Cool_Switch_State", "External_Switch_State", "Bivalent_Boiler_Contact_State", "Dry_Concrete_State", "ThreeWay_Valve_State2", "Buffer_Installed", "DHW_Installed", "Optional_PCB", "Alt_External_Sensor", "Anti_Freeze_Mode", "External_Control", "External_Heat_Cool_Control", "External_Error_Signal", "External_Compressor_Control", "Backup_Heater_Enable", "Cooling_Enable", "SG_Ready_Control", "Demand_Control", "DHW_Defrost", "Static_Pressure", "Anti_Stick_Mode", "Bivalent_External_Pump", "Defrost_Signal"]
     command_switch_devices = ["Heatpump_State", "Defrosting_State", "Sterilization_State", "Holiday_Mode_State", "Force_Heater_State"]
     command_sel_devices = ["Force_DHW_State", "Quiet_Mode_Level", "Powerful_Mode_Time", "Operating_Mode_State", "Zones_State"]     
-    sel_switch_devices = [ "ThreeWay_Valve_State", "Holiday_Mode_State", "Cooling_Mode","Heating_Mode", "Solar_Mode", "External_Pad_Heater", "Liquid_Type", "Bivalent_Mode", "Bivalent_Advanced_Heat", "Bivalent_Advanced_DHW", "DHW_Sensor_Selection", "Heating_Control", "Smart_DHW", "Quiet_Mode_Priority", "DHW_Capacity_Mode", "Bivalent_Operating_Mode", "Extra_Pump_Use", "Extra_Pump_Mode", "DHW_Heater_Type", "Heat_Pump_Type", "Pump_Flowrate_Mode", "Zone_Configuration"]       
+    sel_switch_devices = [ "ThreeWay_Valve_State", "Holiday_Mode_State", "Cooling_Mode","Heating_Mode", "Solar_Mode", "External_Pad_Heater", "Liquid_Type", "Bivalent_Mode", "Bivalent_Advanced_Heat", "Bivalent_Advanced_DHW", "DHW_Sensor_Selection", "Heating_Control", "Smart_DHW", "Quiet_Mode_Priority", "DHW_Capacity_Mode", "Bivalent_Operating_Mode", "Extra_Pump_Use", "Extra_Pump_Mode", "DHW_Heater_Type", "Heat_Pump_Type", "Pump_Flowrate_Mode"]       
     kWh_devices =["Cool_Energy_Consumption", "Cool_Energy_Production", "DHW_Energy_Consumption", "DHW_Energy_Production", "Heat_Energy_Consumption", "Heat_Energy_Production"]
     watt_devices = ["Heat_Power_Production", "Heat_Power_Consumption", "DHW_Power_Production", "DHW_Power_Consumption", "Cool_Power_Production", "Cool_Power_Consumption"]
     watt_extra_devices = ["Heat_Power_Production_Extra", "Heat_Power_Consumption_Extra", "DHW_Power_Production_Extra", "DHW_Power_Consumption_Extra", "Cool_Power_Production_Extra", "Cool_Power_Consumption_Extra"]
