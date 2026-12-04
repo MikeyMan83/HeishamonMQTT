@@ -97,7 +97,7 @@ class MqttClientSH2:
         subscriptionlist = []
         for topic in topics:
             subscriptionlist.append({'Topic': topic, 'QoS': 0})
-			
+
         if (self._connection == None or not self.isConnected):
             self._open()
         else:
