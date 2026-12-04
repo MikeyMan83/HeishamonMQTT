@@ -1,5 +1,5 @@
 """
-<plugin key="HeishamonMQTT" name="Heishamon MQTT" version="0.4.2">
+<plugin key="HeishamonMQTT" name="Heishamon MQTT" version="0.4.3">
     <description>
       Simple plugin to manage Heishamon through MQTT
       <br/>
@@ -228,6 +228,14 @@ class BasePlugin:
       try:
         Domoticz.Heartbeat(10)
 
+        self.plugin_version = "?"
+        try:
+          m = re.search(r'version="([^"]+)"', __doc__)
+          if m: self.plugin_version = m.group(1)
+        except Exception as e:
+          Domoticz.Debug(str(e))
+        Domoticz.Status("HeishamonMQTT plugin v" + self.plugin_version + " started (MikeyMan83 fork)")
+
         self.wattHourTotal = 0
         self.known_devices = set(self.thermostat_devices + self.switch_devices + self.command_switch_devices + self.command_sel_devices + self.sel_switch_devices + self.kWh_devices + self.watt_devices + self.watt_extra_devices + self.counter_devices + self.speed_devices + self.pressure_devices + self.kelvin_devices + self.text_devices + self.alert_devices + self.COP_devices + ["Pump_Flow", "Compressor_Current", "Compressor_Freq"])
         self.debugging = Parameters["Mode6"]
@@ -248,6 +256,15 @@ class BasePlugin:
         iUnit = getDevice('Defrost_Counter')         
         if iUnit<0: # if device does not exists in Domoticz, than create it
          iUnit = createDevice('Defrost_Counter', "Counter")  
+        
+        iUnit = getDevice('Plugin_Version')
+        if iUnit<0: # show the running plugin version as a device
+         iUnit = createDevice('Plugin_Version', "Text")
+        try:
+         if iUnit >= 0:
+          Devices[iUnit].Update(nValue=0, sValue=self.plugin_version)
+        except Exception as e:
+         Domoticz.Debug(str(e))
         
       except Exception as e:
         Domoticz.Error("MQTT client start error: "+str(e))
