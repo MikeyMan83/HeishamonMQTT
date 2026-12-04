@@ -4,6 +4,8 @@ Simple plugin to manage Heishamon through MQTT
 
 This [Domoticz](https://www.domoticz.com/) plugin is able to read and to control the Panasonic using the [Heishamon](https://github.com/IgorYbema/HeishaMon) module.
 
+> **Fork notice:** this is a personal fork of [MarFanNL/HeishamonMQTT](https://github.com/MarFanNL/HeishamonMQTT) (dormant since January 2021), maintained by MikeyMan83 for a Panasonic Aquarea J-series heat pump on current HeishaMon firmware. Changes vs upstream are listed in the History below; the MIT license and upstream credits remain untouched.
+
 # Prerequisites
 To use Plugins in Domoticz please read : https://www.domoticz.com/wiki/Using_Python_plugins
 
@@ -20,6 +22,19 @@ To use Plugins in Domoticz please read : https://www.domoticz.com/wiki/Using_Pyt
 2. In Hardware, select the HeishamonMQTT plugin and click on Update 
    !!! Do NOT click on delete, all the devices will also be removed then !!!
 3. Add new devices when needed
+
+
+# Devices added in 0.3.0
+New devices are created automatically on the first MQTT message for their topic and appear as unused in the device list:
+- Heat_Power_Production / Heat_Power_Consumption (watt: thermal heat production / electrical heat consumption)
+- DHW_Power_Production / DHW_Power_Consumption (watt: thermal DHW production / electrical DHW consumption)
+- Cool_Power_Production / Cool_Power_Consumption (watt, only created once the pump actually publishes cooling values)
+- Quiet_Mode_Actual_State, Powerful_Mode_Actual_State (switch: the actual running state, not the configured level/time)
+- Z1_Pump_State, Z2_Pump_State (switch)
+- TwoWay_Valve_State (switch, on = heating side)
+- Z1_Active (switch)
+
+Note: on heat pumps with the "extra data block" (K/L series) the heat/DHW/cool power topics report invalid values; this fork targets the J-series, which does not publish the extra data block.
 
 
 # Current status commands:
@@ -82,4 +97,11 @@ Version 0.2.0 ->
 		- Code cleanup
 		
 
+
+
+Version 0.3.0 -> (MikeyMan83 fork, 2026-12-04)
+		- Add heat/DHW/cool power production & consumption sensors (watt, created on first message)
+		- Add actual-state switches: Quiet_Mode_Actual_State, Powerful_Mode_Actual_State, Z1_Pump_State, Z2_Pump_State, TwoWay_Valve_State, Z1_Active
+		- Fix ThreeWay_Valve_State selector LevelNames typo (DWH -> DHW) for newly created devices (existing devices keep their options)
+		- Defrost Counter: no longer reset to 0 at plugin start, and increments only on real off->on transitions (fixes broken counting)
 ```
