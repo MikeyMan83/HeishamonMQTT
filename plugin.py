@@ -1,5 +1,5 @@
 """
-<plugin key="HeishamonMQTT" name="Heishamon MQTT" version="0.3.0">
+<plugin key="HeishamonMQTT" name="Heishamon MQTT" version="0.4.0">
     <description>
       Simple plugin to manage Heishamon through MQTT
       <br/>
@@ -93,7 +93,8 @@ def getSelCommand(pUnitname):
         "Z2_Cool_Request_Temp": "SetZ2CoolRequestTemperature", 
         "DHW_Target_Temp": "SetDHWTemp",
         "Zones_State": "SetZones" ,
-        "Holiday_Mode_State": "SetHolidayMode"
+        "Holiday_Mode_State": "SetHolidayMode",
+        "Force_Heater_State": "SetForceHeater"
         }
     return Switcher.get(pUnitname, "")
     
@@ -107,7 +108,24 @@ def getSelSwitchLevelNames(pUnitname):
         "Holiday_Mode_State": "Off|Scheduled|Active",
         "Cooling_Mode": "Curve|Direct",
         "Heating_Mode": "Curve|Direct",
-        "Zones_State": "Zone 1|Zone 2|Zone 1+2"
+        "Zones_State": "Zone 1|Zone 2|Zone 1+2",
+        "Solar_Mode": "Disabled|To Buffer|To DHW",
+        "External_Pad_Heater": "Disabled|Type A|Type B",
+        "Liquid_Type": "Water|Glycol",
+        "Bivalent_Mode": "Alternative|Parallel|Advanced Parallel",
+        "Bivalent_Advanced_Heat": "Disable|Enable",
+        "Bivalent_Advanced_DHW": "Disable|Enable",
+        "DHW_Sensor_Selection": "Top|Center",
+        "Heating_Control": "Comfort|Efficiency",
+        "Smart_DHW": "Variable|Standard",
+        "Quiet_Mode_Priority": "Sound|Capacity",
+        "DHW_Capacity_Mode": "Standard|Variable",
+        "Bivalent_Operating_Mode": "Auto|SG Ready|Intelligent",
+        "Extra_Pump_Use": "Not used|Heating|DHW",
+        "Extra_Pump_Mode": "Comfort|Efficiency",
+        "DHW_Heater_Type": "Internal|External",
+        "Heat_Pump_Type": "Standard|T-CAP",
+        "Pump_Flowrate_Mode": "DeltaT|Maximum flow"
         }
     return Switcher.get(pUnitname, "")
 
@@ -157,6 +175,8 @@ def createDevice(pUnitname, pTypeName, pOptions=''):
      Domoticz.Device(Name=pUnitname, Unit=iUnit, Type=243, Subtype=22, Used=0,DeviceID=pUnitname).Create() # create alert device     
   elif (pTypeName=="Watt"):
      Domoticz.Device(Name=pUnitname, Unit=iUnit, Type=243, Subtype=31, Used=0, Options={"Custom": "1;W"}, DeviceID=pUnitname).Create() # create Watt sensor
+  elif (pTypeName=="Generic"):
+     Domoticz.Device(Name=pUnitname, Unit=iUnit, Type=243, Subtype=31, Used=0, Options={"Custom": "1;"}, DeviceID=pUnitname).Create() # create generic numeric sensor
   elif (pTypeName=="COP"):     
      Domoticz.Device(Name=pUnitname, Unit=iUnit, Type=243, Subtype=31, Used=0, Options={"Custom": "1;COP"}, DeviceID=pUnitname).Create() # create COP    
   elif (pTypeName=="Pressure"):          
@@ -184,15 +204,16 @@ class BasePlugin:
     mqttClient = None
     
     thermostat_devices = ["Z1_Heat_Request_Temp", "Z1_Cool_Request_Temp", "Z2_Heat_Request_Temp", "Z2_Cool_Request_Temp", "DHW_Target_Temp"]
-    switch_devices = ["Quiet_Mode_Schedule", "Main_Schedule_State", "Force_Heater_State", "DHW_Heater_State", "Room_Heater_State", "External_Heater_State", "Internal_Heater_State", "Quiet_Mode_Actual_State", "Powerful_Mode_Actual_State", "Z1_Pump_State", "Z2_Pump_State", "TwoWay_Valve_State", "Z1_Active"]
-    command_switch_devices = ["Heatpump_State", "Defrosting_State", "Sterilization_State", "Holiday_Mode_State"]
+    switch_devices = ["Quiet_Mode_Schedule", "Main_Schedule_State", "Force_Heater_State", "DHW_Heater_State", "Room_Heater_State", "External_Heater_State", "Internal_Heater_State", "Quiet_Mode_Actual_State", "Powerful_Mode_Actual_State", "Z1_Pump_State", "Z2_Pump_State", "TwoWay_Valve_State", "Z1_Active", "Z2_Active", "Heat_Cool_Switch_State", "External_Switch_State", "Bivalent_Boiler_Contact_State", "Dry_Concrete_State", "ThreeWay_Valve_State2", "Buffer_Installed", "DHW_Installed", "Optional_PCB", "Alt_External_Sensor", "Anti_Freeze_Mode", "External_Control", "External_Heat_Cool_Control", "External_Error_Signal", "External_Compressor_Control", "Backup_Heater_Enable", "Cooling_Enable", "SG_Ready_Control", "Demand_Control", "DHW_Defrost", "Static_Pressure", "Anti_Stick_Mode", "Bivalent_External_Pump", "Defrost_Signal"]
+    command_switch_devices = ["Heatpump_State", "Defrosting_State", "Sterilization_State", "Holiday_Mode_State", "Force_Heater_State"]
     command_sel_devices = ["Force_DHW_State", "Quiet_Mode_Level", "Powerful_Mode_Time", "Operating_Mode_State", "Zones_State"]     
-    sel_switch_devices = [ "ThreeWay_Valve_State", "Holiday_Mode_State", "Cooling_Mode","Heating_Mode"]       
+    sel_switch_devices = [ "ThreeWay_Valve_State", "Holiday_Mode_State", "Cooling_Mode","Heating_Mode", "Solar_Mode", "External_Pad_Heater", "Liquid_Type", "Bivalent_Mode", "Bivalent_Advanced_Heat", "Bivalent_Advanced_DHW", "DHW_Sensor_Selection", "Heating_Control", "Smart_DHW", "Quiet_Mode_Priority", "DHW_Capacity_Mode", "Bivalent_Operating_Mode", "Extra_Pump_Use", "Extra_Pump_Mode", "DHW_Heater_Type", "Heat_Pump_Type", "Pump_Flowrate_Mode", "Zone_Configuration"]       
     kWh_devices =["Cool_Energy_Consumption", "Cool_Energy_Production", "DHW_Energy_Consumption", "DHW_Energy_Production", "Heat_Energy_Consumption", "Heat_Energy_Production"]
     watt_devices = ["Heat_Power_Production", "Heat_Power_Consumption", "DHW_Power_Production", "DHW_Power_Consumption", "Cool_Power_Production", "Cool_Power_Consumption"]
-    counter_devices = ["Operations_Counter", "Operations_Hours", "DHW_Heater_Operations_Hours", "Room_Heater_Operations_Hours", "Sterilization_Max_Time", "Pump_Duty", "Defrost_Counter"] 
+    watt_extra_devices = ["Heat_Power_Production_Extra", "Heat_Power_Consumption_Extra", "DHW_Power_Production_Extra", "DHW_Power_Consumption_Extra", "Cool_Power_Production_Extra", "Cool_Power_Consumption_Extra"]
+    counter_devices = ["Operations_Counter", "Operations_Hours", "DHW_Heater_Operations_Hours", "Room_Heater_Operations_Hours", "Sterilization_Max_Time", "Pump_Duty", "Defrost_Counter", "Max_Pump_Duty", "Expansion_Valve", "Z1_Valve_PID", "Z2_Valve_PID"] 
     speed_devices = ["Pump_Speed", "Fan1_Motor_Speed", "Fan2_Motor_Speed"]   
-    pressure_devices = ["Low_Pressure", "High_Pressure"]   
+    pressure_devices = ["Low_Pressure", "High_Pressure", "Water_Pressure"]   
     kelvin_devices = ["Cool_Delta", "DHW_Heat_Delta", "Heat_Delta"]
     text_devices = ["Heat_Pump_Model"]
     alert_devices = ["Error"]
@@ -208,6 +229,7 @@ class BasePlugin:
         Domoticz.Heartbeat(10)
 
         self.wattHourTotal = 0
+        self.known_devices = set(self.thermostat_devices + self.switch_devices + self.command_switch_devices + self.command_sel_devices + self.sel_switch_devices + self.kWh_devices + self.watt_devices + self.watt_extra_devices + self.counter_devices + self.speed_devices + self.pressure_devices + self.kelvin_devices + self.text_devices + self.alert_devices + self.COP_devices + ["Pump_Flow", "Compressor_Current", "Compressor_Freq"])
         self.debugging = Parameters["Mode6"]
         if self.debugging == "Verbose":
             Domoticz.Debugging(2+4+8+16+64)
@@ -326,11 +348,13 @@ class BasePlugin:
          Domoticz.Debug("MQTT message is not a valid string!") #if message is not a real string, drop it
          return False 
         mqttpath = topic.split('/')      
+        if len(mqttpath) < 2:
+         return False
         
         if ( (mqttpath[0] == self.base_topic) and (mqttpath[1] == 'sdc') ):
          Domoticz.Debug("!! Heishamon firmware < V1.0 !! Please update the firmware or use the plugin verision 0.1.8")
 
-        if ( (mqttpath[0] == self.base_topic) and (mqttpath[1] == '1wire') ):
+        if ( (mqttpath[0] == self.base_topic) and (mqttpath[1] == '1wire') and (len(mqttpath) > 2) ):
          #Domoticz.Debug("MQTT 1wire message: " + topic + " " + str(message))
          unitname = mqttpath[2]
          unitname = unitname.strip()         
@@ -353,7 +377,7 @@ class BasePlugin:
         #------------------ S0 ------------------------------------------------
         #----------------------------------------------------------------------
         # MQTT message --> panasonic_heat_pump/s0/Watt/1
-        if ( (mqttpath[0] == self.base_topic) and (mqttpath[1] == 's0') ):
+        if ( (mqttpath[0] == self.base_topic) and (mqttpath[1] == 's0') and (len(mqttpath) > 3) ):
 
          unitname = mqttpath[1] + '_' + mqttpath[3]
          unitname = unitname.strip()
@@ -394,7 +418,7 @@ class BasePlugin:
          
         #------------------ MAIN ----------------------------------------------
         #---------------------------------------------------------------------
-        if ( (mqttpath[0] == self.base_topic) and (mqttpath[1] == 'main') ):
+        if ( (mqttpath[0] == self.base_topic) and ( (mqttpath[1] == 'main') or (mqttpath[1] == 'extra') ) and (len(mqttpath) > 2) ):
          #Domoticz.Debug("MQTT main message: " + topic + " " + str(message))
          unitname = mqttpath[2]
          unitname = unitname.strip()
@@ -411,7 +435,7 @@ class BasePlugin:
            iUnit = createDevice(unitname, "Switch")          
           elif ( unitname in self.kWh_devices ):
            iUnit = createDevice(unitname, "kWh")
-          elif ( unitname in self.watt_devices ):
+          elif ( unitname in self.watt_devices ) or ( unitname in self.watt_extra_devices ):
            iUnit = createDevice(unitname, "Watt")
           elif ( unitname in self.counter_devices ):
            iUnit = createDevice(unitname, "Counter")
@@ -435,7 +459,13 @@ class BasePlugin:
            iUnit = createDevice(unitname, "Current")
           elif ( unitname == "Compressor_Freq" ):
            iUnit = createDevice(unitname, "Freq")
-           
+          else:
+           try:
+            float(message)
+            iUnit = createDevice(unitname, "Generic")
+           except:
+            iUnit = createDevice(unitname, "Text")
+          
           if iUnit<0:
            return False           
          
@@ -548,7 +578,7 @@ class BasePlugin:
 
          # ------------------ Speed | Pressue | Counter |  -----------------------
          # -----------------------------------------------------------------------
-         if ( (unitname in self.speed_devices) or (unitname in self.pressure_devices) or (unitname in self.counter_devices) or (unitname in self.kelvin_devices) or (unitname == "Compressor_Current") or (unitname == "Compressor_Freq") or ( unitname == "Pump_Flow") or (unitname in self.watt_devices) ):
+         if ( (unitname in self.speed_devices) or (unitname in self.pressure_devices) or (unitname in self.counter_devices) or (unitname in self.kelvin_devices) or (unitname == "Compressor_Current") or (unitname == "Compressor_Freq") or ( unitname == "Pump_Flow") or (unitname in self.watt_devices) or (unitname in self.watt_extra_devices) ):
           try:
            mval = int(message)
           except:
@@ -587,6 +617,18 @@ class BasePlugin:
            Devices[iUnit].Update(nValue=0,sValue=str(mval))
           except Exception as e:
             Domoticz.Debug(str(e))            
+
+         # ------------------  Generic fallback (unknown topics) -----------------
+         # -----------------------------------------------------------------------
+         if ( (unitname not in self.known_devices) and ("_Temp" not in unitname) ):
+          try:
+           mval = float(message)
+          except:
+           mval = str(message).strip()
+          try:
+           Devices[iUnit].Update(nValue=0,sValue=str(mval))
+          except Exception as e:
+            Domoticz.Debug(str(e))
 
 global _plugin
 _plugin = BasePlugin()
