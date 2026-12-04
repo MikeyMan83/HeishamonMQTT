@@ -1,5 +1,5 @@
 """
-<plugin key="HeishamonMQTT" name="Heishamon MQTT" version="0.2.1">
+<plugin key="HeishamonMQTT" name="Heishamon MQTT" version="0.3.0">
     <description>
       Simple plugin to manage Heishamon through MQTT
       <br/>
@@ -103,7 +103,7 @@ def getSelSwitchLevelNames(pUnitname):
         "Force_DHW_State": "Off|On",
         "Powerful_Mode_Time": "Off|30 Min|60 Min|90 Min",
         "Operating_Mode_State": "Heat only|Cool only|Auto|DHW only|Heat+DHW|Cool+DHW|Auto+DHW",
-        "ThreeWay_Valve_State": "Room|DWH",
+        "ThreeWay_Valve_State": "Room|DHW",
         "Holiday_Mode_State": "Off|Scheduled|Active",
         "Cooling_Mode": "Curve|Direct",
         "Heating_Mode": "Curve|Direct",
@@ -155,6 +155,8 @@ def createDevice(pUnitname, pTypeName, pOptions=''):
      Domoticz.Device(Name=pUnitname, Unit=iUnit, Type=243, Subtype=19, Used=0,DeviceID=pUnitname).Create() # create text device
   elif (pTypeName=="Alert"):     
      Domoticz.Device(Name=pUnitname, Unit=iUnit, Type=243, Subtype=22, Used=0,DeviceID=pUnitname).Create() # create alert device     
+  elif (pTypeName=="Watt"):
+     Domoticz.Device(Name=pUnitname, Unit=iUnit, Type=243, Subtype=31, Used=0, Options={"Custom": "1;W"}, DeviceID=pUnitname).Create() # create Watt sensor
   elif (pTypeName=="COP"):     
      Domoticz.Device(Name=pUnitname, Unit=iUnit, Type=243, Subtype=31, Used=0, Options={"Custom": "1;COP"}, DeviceID=pUnitname).Create() # create COP    
   elif (pTypeName=="Pressure"):          
@@ -182,11 +184,12 @@ class BasePlugin:
     mqttClient = None
     
     thermostat_devices = ["Z1_Heat_Request_Temp", "Z1_Cool_Request_Temp", "Z2_Heat_Request_Temp", "Z2_Cool_Request_Temp", "DHW_Target_Temp"]
-    switch_devices = ["Quiet_Mode_Schedule", "Main_Schedule_State", "Force_Heater_State", "DHW_Heater_State", "Room_Heater_State", "External_Heater_State", "Internal_Heater_State"]
+    switch_devices = ["Quiet_Mode_Schedule", "Main_Schedule_State", "Force_Heater_State", "DHW_Heater_State", "Room_Heater_State", "External_Heater_State", "Internal_Heater_State", "Quiet_Mode_Actual_State", "Powerful_Mode_Actual_State", "Z1_Pump_State", "Z2_Pump_State", "TwoWay_Valve_State", "Z1_Active"]
     command_switch_devices = ["Heatpump_State", "Defrosting_State", "Sterilization_State", "Holiday_Mode_State"]
     command_sel_devices = ["Force_DHW_State", "Quiet_Mode_Level", "Powerful_Mode_Time", "Operating_Mode_State", "Zones_State"]     
     sel_switch_devices = [ "ThreeWay_Valve_State", "Holiday_Mode_State", "Cooling_Mode","Heating_Mode"]       
     kWh_devices =["Cool_Energy_Consumption", "Cool_Energy_Production", "DHW_Energy_Consumption", "DHW_Energy_Production", "Heat_Energy_Consumption", "Heat_Energy_Production"]
+    watt_devices = ["Heat_Power_Production", "Heat_Power_Consumption", "DHW_Power_Production", "DHW_Power_Consumption", "Cool_Power_Production", "Cool_Power_Consumption"]
     counter_devices = ["Operations_Counter", "Operations_Hours", "DHW_Heater_Operations_Hours", "Room_Heater_Operations_Hours", "Sterilization_Max_Time", "Pump_Duty", "Defrost_Counter"] 
     speed_devices = ["Pump_Speed", "Fan1_Motor_Speed", "Fan2_Motor_Speed"]   
     pressure_devices = ["Low_Pressure", "High_Pressure"]   
@@ -223,7 +226,6 @@ class BasePlugin:
         iUnit = getDevice('Defrost_Counter')         
         if iUnit<0: # if device does not exists in Domoticz, than create it
          iUnit = createDevice('Defrost_Counter', "Counter")  
-        Devices[iUnit].Update(nValue=0,sValue=str(0))   
         
       except Exception as e:
         Domoticz.Error("MQTT client start error: "+str(e))
@@ -409,6 +411,8 @@ class BasePlugin:
            iUnit = createDevice(unitname, "Switch")          
           elif ( unitname in self.kWh_devices ):
            iUnit = createDevice(unitname, "kWh")
+          elif ( unitname in self.watt_devices ):
+           iUnit = createDevice(unitname, "Watt")
           elif ( unitname in self.counter_devices ):
            iUnit = createDevice(unitname, "Counter")
           elif ( unitname in self.speed_devices ):
@@ -437,29 +441,24 @@ class BasePlugin:
          
          # ------------------  Defrost Counter------------------------------------
          # ----------------------------------------------------------------------- 
-         if ( ( unitname == "Defrosting_State" ) ):        
+         if ( ( unitname == "Defrosting_State" ) ):
           try:
             scmd = str(message).strip().lower()                        
-            curval = ("0", "1") [(Devices[iUnit].sValue)=="On"]
-            Domoticz.Debug("Heatpump_State=" + unitname + ' | ' + scmd + ' | ' + str(curval) )
-            if (curval != scmd):            
-             if (scmd == "1"): 
+            if ( (scmd == "1") and (Devices[iUnit].nValue != 1) ):  # count only off->on transitions
+             iUnit2 = getDevice("Defrost_Counter")
+             if ( iUnit2 >= 0 ):
               try:
-                iUnit2 = getDevice("Defrost_Counter")
-                curval = int(Devices[iUnit2].sValue)
+                curval = int(float(Devices[iUnit2].sValue))
               except:
                 curval = 0
-             
-              try:               
-                curval = curval + 1                              
-                Devices[iUnit2].Update(nValue=0,sValue=str(curval))                             
-                Domoticz.Debug("Changed --> Heatpump_State=" + unitname + ' | ' + scmd + "iUnit2=" + str(iUnit2) + " | curval=" + str(curval))  
+              try:
+                Devices[iUnit2].Update(nValue=0,sValue=str(curval + 1))
+                Domoticz.Debug("Defrost_Counter incremented to " + str(curval + 1))
               except Exception as e:
                 Domoticz.Debug(str(e))
-                
           except Exception as e:
             Domoticz.Debug(str(e))
-            return False      
+            return False
          
          #------------------ Temp ---------------------------------------------
          #---------------------------------------------------------------------
@@ -549,7 +548,7 @@ class BasePlugin:
 
          # ------------------ Speed | Pressue | Counter |  -----------------------
          # -----------------------------------------------------------------------
-         if ( (unitname in self.speed_devices) or (unitname in self.pressure_devices) or (unitname in self.counter_devices) or (unitname in self.kelvin_devices) or (unitname == "Compressor_Current") or (unitname == "Compressor_Freq") or ( unitname == "Pump_Flow") ):
+         if ( (unitname in self.speed_devices) or (unitname in self.pressure_devices) or (unitname in self.counter_devices) or (unitname in self.kelvin_devices) or (unitname == "Compressor_Current") or (unitname == "Compressor_Freq") or ( unitname == "Pump_Flow") or (unitname in self.watt_devices) ):
           try:
            mval = int(message)
           except:
